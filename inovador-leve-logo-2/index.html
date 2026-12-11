@@ -12,7 +12,7 @@
 <style>
 /* Ideia: "a lona". O padrão damasco do logótipo é o palco; uma luz segue o rato e revela-o.
    Interações novas, mas sempre com uma alternativa óbvia (botões, setas, toque):
-   ilha fixa com o estado "Aberto agora", fotos num baralho para deslizar, visita guiada com pontos,
+   fotos num baralho para deslizar, visita guiada com pontos,
    e a história percorrida com um seletor. Vermelho = ação. Verde-lima = só pequenos sinais. */
 :root{
   --bg:#FFF9EF; --raise:#FBE9DC; --fg:#2B1A0C; --muted:#6B5443; --dim:#8A7462; --line:rgba(92,58,21,.16); --on-photo:#FFF9EF;
@@ -243,28 +243,8 @@ footer.site a{text-decoration:none}
 footer.site a:hover{color:var(--fg)}
 
 /* A ILHA: estado em tempo real + ações, sempre à mão */
-.island{position:fixed;z-index:40;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),540px);background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.14);overflow:hidden;transition:border-radius .3s}
-.island .bar{display:flex;align-items:center;gap:.5rem;padding:7px}
-.island .state{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;padding:.35rem .4rem .35rem .8rem;cursor:pointer;border-radius:999px;min-height:44px}
-.island .state:focus-visible{outline:2px solid var(--green)}
-.island .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dim)}
-.island.open-now .dot{background:#7FA21E;box-shadow:0 0 0 0 rgba(191,215,59,.6);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(191,215,59,0)}100%{box-shadow:0 0 0 0 rgba(191,215,59,0)}}
-.island .txt{min-width:0;line-height:1.25}
-.island .txt b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.island .txt small{display:block;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.island .chev{flex:none;color:var(--dim);transition:transform .3s;font-size:.8rem}
-.island.expanded .chev{transform:rotate(180deg)}
-.island .go{min-height:44px;padding:.5rem 1.05rem;font-size:.9rem}
-.island .go.map{padding:.5rem .8rem}
-.island .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
-.island.expanded .more{grid-template-rows:1fr}
-.island .more > div{overflow:hidden}
-.island .more .in{padding:.2rem 1.2rem 1.1rem}
-.island .hours{font-size:.88rem}
-.island .hours td{padding:.45rem 0}
-@media (max-width:420px){.island .go.map span{display:none}}
-
+@media (max-width:420px){
 /* Entrada suave: nunca esconde conteúdo, só desliza */
 .js .rise{transition:transform .9s var(--ease),opacity .9s}
 .js .rise:not(.in){transform:translateY(26px);opacity:.25}
@@ -468,19 +448,6 @@ footer.site a:hover{color:var(--fg)}
 
 <div class="peek" id="peek" aria-hidden="true"><img src="" alt=""></div>
 
-<div class="island" id="island">
-  <div class="more"><div><div class="in"><table class="hours" id="hours-island"><tbody></tbody></table></div></div></div>
-  <div class="bar">
-    <button class="state" id="state" aria-expanded="false" aria-controls="hours-island">
-      <span class="dot" aria-hidden="true"></span>
-      <span class="txt"><b id="st-main">Horário</b><small id="st-sub">Toque para ver</small></span>
-      <span class="chev" aria-hidden="true">▲</span>
-    </button>
-    <a class="btn go map" href="https://www.google.com/maps/place/Mariazita+Cabeleireiros/@40.0063371,-8.735337,17z" target="_blank" rel="noopener" aria-label="Como chegar">↗<span>&nbsp;Ir</span></a>
-    <a class="btn red go" href="tel:+351236968224">Ligar</a>
-  </div>
-</div>
-
 <script>
 (function(){
   var root=document.documentElement, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -502,21 +469,9 @@ footer.site a:hover{color:var(--fg)}
       tr.innerHTML='<td>'+DAYS[d]+'</td><td>'+s+'</td>';tb.appendChild(tr);});
   }
   function status(){
-    var t=lisbonNow(), isl=document.getElementById('island'), main='', sub='';
-    var cur=H[t.d].filter(function(r){return t.m>=r[0]&&t.m<r[1]})[0];
-    if(cur){main='Aberto agora';sub='Fecha às '+hm(cur[1])+(cur[1]===780&&H[t.d].length>1?', reabre às 14:30':'');isl.classList.add('open-now');}
-    else{
-      isl.classList.remove('open-now');
-      var later=H[t.d].filter(function(r){return r[0]>t.m})[0];
-      if(later){main='Fechado de momento';sub='Abre hoje às '+hm(later[0]);}
-      else{for(var k=1;k<=7;k++){var d=(t.d+k)%7;if(H[d].length){main='Fechado agora';sub='Abre '+(k===1?'amanhã':DAYS[d].toLowerCase())+' às '+hm(H[d][0][0]);break;}}}
-    }
-    document.getElementById('st-main').textContent=main;document.getElementById('st-sub').textContent=sub+' · ver horário';
-    fillHours(document.querySelector('#hours-main tbody'),t.d);fillHours(document.querySelector('#hours-island tbody'),t.d);
+    fillHours(document.querySelector('#hours-main tbody'),lisbonNow().d);
   }
   status();setInterval(status,60000);
-  var st=document.getElementById('state');
-  st.addEventListener('click',function(){var e=document.getElementById('island').classList.toggle('expanded');st.setAttribute('aria-expanded',e)});
 
   var y=new Date().getFullYear();
   document.querySelectorAll('.years[data-since]').forEach(function(el){el.textContent=String(y-parseInt(el.getAttribute('data-since'),10))});
