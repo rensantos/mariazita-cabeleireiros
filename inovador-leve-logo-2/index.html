@@ -118,7 +118,7 @@ section{position:relative;padding-block:clamp(4rem,9vw,7rem)}
 .svc .more > div{overflow:hidden}
 .svc .more .in{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:1.5rem;padding:0 0 1.6rem 4.2rem;color:var(--muted)}
 .svc .more img{width:180px;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
-@media (max-width:640px){.svc button{grid-template-columns:2.2rem minmax(0,1fr) auto}.svc .more .in{grid-template-columns:1fr;padding-left:3.2rem}.svc .more img{width:100%}}
+@media (max-width:640px){.svc button{grid-template-columns:2.2rem minmax(0,1fr) auto}.svc .more .in{grid-template-columns:minmax(0,1fr) 92px;gap:.9rem;align-items:start;padding-left:3.2rem}.svc .more img{width:92px;aspect-ratio:1}}
 .peek{position:fixed;z-index:30;left:0;top:0;width:260px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.85) rotate(-4deg);transition:opacity .25s,transform .35s var(--ease);box-shadow:0 30px 60px rgba(0,0,0,.22)}
 .peek.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
 .peek img{width:100%;height:100%;object-fit:cover}
